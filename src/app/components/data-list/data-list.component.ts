@@ -15,6 +15,20 @@ import { Term, GroupedByTerm } from '../../interfaces/data.interface';
           <button class="btn btn-primary" (click)="fetchData()">Fetch Latest Executive Orders</button>
         </div>
       </div>
+      <div class="row mb-4">
+        <div class="col">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">Presidential Executive Orders By Term</h5>
+              <div class="list-group">
+                <div *ngFor="let term of groupedByTerm" class="list-group-item list-group-item-action">
+                  {{ term.termLabel }} <span class="badge bg-primary">{{ term.documents.length }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="row">
         <div class="col-md-6 mb-4" *ngFor="let item of dataList">
           <div class="card h-100">
@@ -53,16 +67,16 @@ export class DataListComponent implements OnInit {
   groupedData: Record<string, Data[]> = {};
   chronologicallyGroupedData: { president: string; documents: Data[]; }[] = [];
 
-    // Define presidential terms manually
+  // Define presidential terms manually
   presidentialTerms: Term[] = [
-      { president: "george-w-bush", name: "George W. Bush", start: "2001-01-20", end: "2005-01-20" },
-      { president: "george-w-bush", name: "George W. Bush", start: "2005-01-20", end: "2009-01-20" },
-      { president: "barack-obama", name: "Barack Obama", start: "2009-01-20", end: "2013-01-20" },
-      { president: "barack-obama", name: "Barack Obama", start: "2013-01-20", end: "2017-01-20" },
-      { president: "donald-trump", name: "Donald Trump", start: "2017-01-20", end: "2021-01-20" },
-      { president: "joe-biden", name: "Joseph R. Biden Jr.", start: "2021-01-20", end: "2025-01-20" },
-      { president: "donald-trump", name: "Donald Trump", start: "2025-01-20", end: "2029-01-20" } // hypothetical
-    ];
+    { president: "george-w-bush", name: "George W. Bush", start: "2001-01-20", end: "2005-01-20" },
+    { president: "george-w-bush", name: "George W. Bush", start: "2005-01-20", end: "2009-01-20" },
+    { president: "barack-obama", name: "Barack Obama", start: "2009-01-20", end: "2013-01-20" },
+    { president: "barack-obama", name: "Barack Obama", start: "2013-01-20", end: "2017-01-20" },
+    { president: "donald-trump", name: "Donald Trump", start: "2017-01-20", end: "2021-01-20" },
+    { president: "joe-biden", name: "Joseph R. Biden Jr.", start: "2021-01-20", end: "2025-01-20" },
+    { president: "donald-trump", name: "Donald Trump", start: "2025-01-20", end: "2029-01-20" } // hypothetical
+  ];
   groupedByTerm: GroupedByTerm[] = [];
 
   constructor(private dataService: DataService) {}
@@ -159,7 +173,6 @@ export class DataListComponent implements OnInit {
     return result;
   }
 
-  
   groupDocsByPublicationDateTerm(docs: Data[]): GroupedByTerm[] {
     const groups: GroupedByTerm[] = [];
   
