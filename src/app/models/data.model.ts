@@ -6,6 +6,6 @@ export interface Data {
   publicationDate: Date;
   agencyNames: string[];
   url?: string;
-  president: string;
+  president: any;
   dispositionNotes?: string;
 } 

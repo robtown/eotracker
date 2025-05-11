@@ -5,7 +5,7 @@ import { DataListComponent } from './components/data-list/data-list.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, DataListComponent],
+  imports: [DataListComponent],
   template: `
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
       <div class="container">
