@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { DataService } from '../../services/data.service';
 import { Data } from '../../models/data.model';
 import { Term, GroupedByTerm } from '../../interfaces/data.interface';
@@ -7,58 +8,9 @@ import { Term, GroupedByTerm } from '../../interfaces/data.interface';
 @Component({
   selector: 'app-data-list',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="container mt-4">
-      <div class="row mb-4">
-        <div class="col">
-          <button class="btn btn-primary" (click)="fetchData()">Fetch Latest Executive Orders</button>
-        </div>
-      </div>
-      <div class="row mb-4">
-        <div class="col">
-          <div class="card">
-            <div class="card-body">
-              <h5 class="card-title">Presidential Executive Orders By Term</h5>
-              <div class="list-group">
-                <div *ngFor="let term of groupedByTerm" class="list-group-item list-group-item-action">
-                  {{ term.termLabel }} <span class="badge bg-primary">{{ term.documents.length }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-md-6 mb-4" *ngFor="let item of dataList">
-          <div class="card h-100">
-            <div class="card-header">{{ item.president }}</div>
-            <div class="card-body">
-              <h5 class="card-title">{{ item.title }}</h5>
-              <p class="card-text">{{ item.description }}</p>
-              <p class="card-text"><small class="text-muted">Document Number: {{ item.documentNumber }}</small></p>
-              <p class="card-text"><small class="text-muted">Type: {{ item.documentType }}</small></p>
-              <p class="card-text"><small class="text-muted">Published: {{ item.publicationDate | date }}</small></p>
-              <p class="card-text"><small class="text-muted">Agencies: {{ item.agencyNames.join(', ') }}</small></p>
-              <a *ngIf="item.url" [href]="item.url" target="_blank" class="btn btn-link">View Document</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .card {
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-    }
-    .card-text {
-      font-size: 0.9rem;
-    }
-  `]
+  imports: [CommonModule, FormsModule],
+  templateUrl: './data-list.template.html',
+  styleUrls: ['./data-list.css']
 })
 export class DataListComponent implements OnInit {
   dataList: Data[] = [];
@@ -66,6 +18,16 @@ export class DataListComponent implements OnInit {
   presidentCounts: Record<string, number> = {};
   groupedData: Record<string, Data[]> = {};
   chronologicallyGroupedData: { president: string; documents: Data[]; }[] = [];
+  isLoading = false;
+  error: string | null = null;
+
+  // Pagination properties
+  currentPage = 1;
+  itemsPerPage = 10;
+  totalPages = 1;
+
+  // Filter properties
+  selectedPresident: string = '';
 
   // Define presidential terms manually
   presidentialTerms: Term[] = [
@@ -85,7 +47,62 @@ export class DataListComponent implements OnInit {
     this.loadData();
   }
 
+  // Get filtered and paginated data
+  get paginatedData(): Data[] {
+    let filteredData = this.dataList;
+    
+    if (this.selectedPresident) {
+      filteredData = this.dataList.filter(item => item.president === this.selectedPresident);
+    }
+
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + this.itemsPerPage);
+  }
+
+  // Get total pages for filtered data
+  get totalFilteredPages(): number {
+    let filteredData = this.dataList;
+    
+    if (this.selectedPresident) {
+      filteredData = this.dataList.filter(item => item.president === this.selectedPresident);
+    }
+
+    return Math.ceil(filteredData.length / this.itemsPerPage);
+  }
+
+  // Get page numbers for pagination
+  getPageNumbers(): number[] {
+    const pages: number[] = [];
+    const maxPagesToShow = 5;
+    let startPage = Math.max(1, this.currentPage - Math.floor(maxPagesToShow / 2));
+    let endPage = Math.min(this.totalFilteredPages, startPage + maxPagesToShow - 1);
+
+    if (endPage - startPage + 1 < maxPagesToShow) {
+      startPage = Math.max(1, endPage - maxPagesToShow + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    return pages;
+  }
+
+  // Handle page change
+  onPageChange(page: number) {
+    if (page >= 1 && page <= this.totalFilteredPages) {
+      this.currentPage = page;
+    }
+  }
+
+  // Handle president filter change
+  onPresidentFilterChange(president: string) {
+    this.selectedPresident = president;
+    this.currentPage = 1; // Reset to first page when filter changes
+  }
+
   loadData() {
+    this.isLoading = true;
+    this.error = null;
     this.dataService.getAllData().subscribe({
       next: (data) => {
         this.dataList = data;
@@ -94,14 +111,20 @@ export class DataListComponent implements OnInit {
         this.groupedData = this.groupByPresidentAndSortByDate(data);
         this.chronologicallyGroupedData = this.groupChronologicallyByPresident(data);
         this.groupedByTerm = this.groupDocsByPublicationDateTerm(data);
+        this.currentPage = 1;
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error loading data:', error);
+        this.error = 'Failed to load data. Please try again later.';
+        this.isLoading = false;
       }
     });
   }
 
   fetchData() {
+    this.isLoading = true;
+    this.error = null;
     this.dataService.fetchData().subscribe({
       next: (data) => {
         this.dataList = data;
@@ -110,9 +133,13 @@ export class DataListComponent implements OnInit {
         this.groupedData = this.groupByPresidentAndSortByDate(data);
         this.chronologicallyGroupedData = this.groupChronologicallyByPresident(data);
         this.groupedByTerm = this.groupDocsByPublicationDateTerm(data);
+        this.currentPage = 1;
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error fetching data:', error);
+        this.error = 'Failed to fetch data. Please try again later.';
+        this.isLoading = false;
       }
     });
   }
@@ -152,7 +179,7 @@ export class DataListComponent implements OnInit {
 
   groupChronologicallyByPresident(docs: Data[]): { president: string, documents: Data[] }[] {
     // Sort all documents by publication date
-    const sortedDocs = [...docs].sort((a, b) => a.publicationDate.toString().localeCompare(b.publicationDate.toString()));
+    const sortedDocs = [...docs].sort((a, b) => b.publicationDate.toString().localeCompare(a.publicationDate.toString()));
   
     // Map of president.identifier => list of documents
     const presidentGroups = new Map<string, Data[]>();
@@ -192,6 +219,8 @@ export class DataListComponent implements OnInit {
         });
       }
     }
+
+    groups.sort((a, b) => new Date(b.start).getTime() - new Date(a.start).getTime());
   
     return groups;
   }

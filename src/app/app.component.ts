@@ -7,11 +7,7 @@ import { DataListComponent } from './components/data-list/data-list.component';
   standalone: true,
   imports: [DataListComponent],
   template: `
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-      <div class="container">
-        <a class="navbar-brand" href="#">EOTracker</a>
-      </div>
-    </nav>
+
     <app-data-list></app-data-list>
   `,
   styles: []

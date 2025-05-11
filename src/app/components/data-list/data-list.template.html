@@ -1,0 +1,86 @@
+<header></header>
+<h1>Presidential Executive Order Tracking</h1>
+<div class="col-12 mt-4">
+    
+    <div class="container row col mb-4">
+      <div class="col">
+        <button class="btn btn-primary" (click)="fetchData()" [disabled]="isLoading">
+          {{ isLoading ? 'Loading...' : 'Fetch Latest Executive Orders' }}
+        </button>
+      </div>
+    </div>
+    <div class="row mb-4" *ngIf="error">
+      <div class="col">
+        <div class="alert alert-danger">
+          {{ error }}
+        </div>
+      </div>
+    </div>
+    <div class="container row col mb-4">
+      <div class="col">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Presidential Executive Orders By Term</h5>
+            <ul class="eo-list" *ngFor="let term of groupedByTerm">
+                <li><span>{{ term.termLabel }}</span>: <span class="badge bg-primary">{{ term.documents.length }}</span> Executive Orders</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- President Filter -->
+    <div class="row container col-8 align-self-center mb-4">
+      <div class="col">
+        <div class="form-group">
+          <label for="presidentFilter" class="form-label">Filter by President:</label>
+          <select 
+            id="presidentFilter" 
+            class="form-select" 
+            [(ngModel)]="selectedPresident"
+            (ngModelChange)="onPresidentFilterChange($event)">
+            <option value="">All Presidents</option>
+            <option *ngFor="let president of presidents" [value]="president">
+              {{ president }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="row container col-8 align-self-center">
+      <div class="col-md-6 mb-4" *ngFor="let item of paginatedData">
+        <div class="card h-100">
+          <div class="card-header">{{ item.president }}</div>
+          <div class="card-body">
+            <h5 class="card-title">{{ item.title }}</h5>
+            <p class="card-text">{{ item.description }}</p>
+            <p class="card-text"><small class="text-muted">Document Number: {{ item.documentNumber }}</small></p>
+            <p class="card-text"><small class="text-muted">Type: {{ item.documentType }}</small></p>
+            <p class="card-text"><small class="text-muted">Published: {{ item.publicationDate | date }}</small></p>
+            <p class="card-text"><small class="text-muted">Agencies: {{ item.agencyNames.join(', ') }}</small></p>
+            <a *ngIf="item.url" [href]="item.url" target="_blank" class="btn btn-link">View Document</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="row container col-8 align-self-center mt-4">
+      <div class="col">
+        <nav aria-label="Page navigation">
+          <ul class="pagination justify-content-center">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <a class="page-link" href="#" (click)="onPageChange(currentPage - 1); $event.preventDefault()">Previous</a>
+            </li>
+            <li class="page-item" *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage">
+              <a class="page-link" href="#" (click)="onPageChange(page); $event.preventDefault()">{{ page }}</a>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalFilteredPages">
+              <a class="page-link" href="#" (click)="onPageChange(currentPage + 1); $event.preventDefault()">Next</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+</div>
