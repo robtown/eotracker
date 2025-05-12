@@ -1,14 +1,22 @@
 <header></header>
 <h1>Presidential Executive Order Tracking</h1>
-<div class="col-12 mt-4">
+<div class="quote-container">
+  <div class="quote-icon">✒️</div>
+  <blockquote>
+    <p><span class="bold">The pen is mightier than...</span><br><span class="highlight">the US Congress?</span></p>
+    <footer>— <span class="footer-text">A question best left unanswered</span></footer>
+  </blockquote>
+</div>
+<p class="col-lg-8 col-md-12 text-center under-quote">The following is a real time list of all executive orders issued by the President of the United States in the 21st century.</p>
+<div class="p-2 col-12 mt-4">
     
-    <div class="container row col mb-4">
+    <!-- <div class="container row col-lg-8 col-md-12 mb-4">
       <div class="col">
         <button class="btn btn-primary" (click)="fetchData()" [disabled]="isLoading">
           {{ isLoading ? 'Loading...' : 'Fetch Latest Executive Orders' }}
         </button>
       </div>
-    </div>
+    </div> -->
     <div class="row mb-4" *ngIf="error">
       <div class="col">
         <div class="alert alert-danger">
@@ -16,21 +24,9 @@
         </div>
       </div>
     </div>
-    <div class="container row col mb-4">
-      <div class="col">
-        <div class="card">
-          <div class="card-body">
-            <h5 class="card-title">Presidential Executive Orders By Term</h5>
-            <ul class="eo-list" *ngFor="let term of groupedByTerm">
-                <li><span>{{ term.termLabel }}</span>: <span class="badge bg-primary">{{ term.documents.length }}</span> Executive Orders</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <!-- President Filter -->
-    <div class="row container col-8 align-self-center mb-4">
+    <div class="row container col-lg-8 col-md-12 align-self-center mb-4">
       <div class="col">
         <div class="form-group">
           <label for="presidentFilter" class="form-label">Filter by President:</label>
@@ -48,25 +44,69 @@
       </div>
     </div>
 
-    <div class="row container col-8 align-self-center">
-      <div class="col-md-6 mb-4" *ngFor="let item of paginatedData">
-        <div class="card h-100">
-          <div class="card-header">{{ item.president }}</div>
-          <div class="card-body">
-            <h5 class="card-title">{{ item.title }}</h5>
-            <p class="card-text">{{ item.description }}</p>
-            <p class="card-text"><small class="text-muted">Document Number: {{ item.documentNumber }}</small></p>
-            <p class="card-text"><small class="text-muted">Type: {{ item.documentType }}</small></p>
-            <p class="card-text"><small class="text-muted">Published: {{ item.publicationDate | date }}</small></p>
-            <p class="card-text"><small class="text-muted">Agencies: {{ item.agencyNames.join(', ') }}</small></p>
-            <a *ngIf="item.url" [href]="item.url" target="_blank" class="btn btn-link">View Document</a>
+    <!-- Terms with Collapsible Orders -->
+    <div class="container row col-lg-8 col-md-12 align-self-center">
+      <div class="col">
+        <div class="accordion" id="termsAccordion">
+          <div class="accordion-item" *ngFor="let term of groupedByTerm; let i = index">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" 
+                      type="button" 
+                      data-bs-toggle="collapse" 
+                      [attr.data-bs-target]="'#collapse' + i"
+                      aria-expanded="false"
+                      [attr.aria-controls]="'collapse' + i">
+                {{ term.termLabel }} 
+                <span class="badge bg-primary ms-2">{{ term.documents.length }}</span>
+              </button>
+            </h2>
+            <div [id]="'collapse' + i" 
+                 class="accordion-collapse collapse" 
+                 data-bs-parent="#termsAccordion" [ngClass]="{'show': i === 0}">
+              <div class="accordion-body">
+                <div class="row">
+                  <div class="col-md-6 mb-4" *ngFor="let item of getTermDocuments(term)">
+                    <div class="card h-100">
+                      <div class="card-header">{{ item.president }}</div>
+                      <div class="card-body">
+                        <h5 class="card-title">{{ item.title }}</h5>
+                        <p class="card-text">{{ item.description }}</p>
+                        <p class="card-text"><small class="text-muted">Document Number: {{ item.documentNumber }}</small></p>
+                        <p class="card-text"><small class="text-muted">Type: {{ item.documentType }}</small></p>
+                        <p class="card-text"><small class="text-muted">Published: {{ item.publicationDate | date }}</small></p>
+                        <p class="card-text"><small class="text-muted">Agencies: {{ item.agencyNames.join(', ') }}</small></p>
+                        <a *ngIf="item.url" [href]="item.url" target="_blank" class="btn btn-link">View Document</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                 <!-- Pagination Controls -->
+                <div class="row container col-lg-8 col-md-12 align-self-center mt-4">
+                  <div class="col">
+                    <nav aria-label="Page navigation">
+                      <ul class="pagination justify-content-center">
+                        <li class="page-item" [class.disabled]="currentPage === 1">
+                          <a class="page-link" href="#" (click)="onPageChange(currentPage - 1); $event.preventDefault()">Previous</a>
+                        </li>
+                        <li class="page-item" *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage">
+                          <a class="page-link" href="#" (click)="onPageChange(page); $event.preventDefault()">{{ page }}</a>
+                        </li>
+                        <li class="page-item" [class.disabled]="currentPage === totalFilteredPages">
+                          <a class="page-link" href="#" (click)="onPageChange(currentPage + 1); $event.preventDefault()">Next</a>
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Pagination Controls -->
-    <div class="row container col-8 align-self-center mt-4">
+    <!-- <div class="row container col-lg-8 col-md-12 align-self-center mt-4">
       <div class="col">
         <nav aria-label="Page navigation">
           <ul class="pagination justify-content-center">
@@ -82,5 +122,5 @@
           </ul>
         </nav>
       </div>
-    </div>
+    </div> -->
 </div>

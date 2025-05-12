@@ -10,6 +10,7 @@ export interface Term {
  export interface GroupedByTerm {
     termLabel: string;
     president: string;
+    presidentName: string;
     name: string;
     start: string;
     end: string;

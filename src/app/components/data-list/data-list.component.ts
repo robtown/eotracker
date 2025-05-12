@@ -47,16 +47,16 @@ export class DataListComponent implements OnInit {
     this.loadData();
   }
 
-  // Get filtered and paginated data
-  get paginatedData(): Data[] {
-    let filteredData = this.dataList;
+  // Get documents for a specific term with pagination
+  getTermDocuments(term: GroupedByTerm): Data[] {
+    let filteredDocs = term.documents;
     
     if (this.selectedPresident) {
-      filteredData = this.dataList.filter(item => item.president === this.selectedPresident);
+      filteredDocs = filteredDocs.filter(doc => doc.president === this.selectedPresident);
     }
 
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    return filteredData.slice(startIndex, startIndex + this.itemsPerPage);
+    return filteredDocs.slice(startIndex, startIndex + this.itemsPerPage);
   }
 
   // Get total pages for filtered data
@@ -204,14 +204,19 @@ export class DataListComponent implements OnInit {
     const groups: GroupedByTerm[] = [];
   
     for (const term of this.presidentialTerms) {
+      const termStart = new Date(term.start);
+      const termEnd = new Date(term.end);
+  
       const documentsInTerm = docs.filter(doc => {
-        return new Date(doc.publicationDate) >= new Date(term.start) && new Date(doc.publicationDate) < new Date(term.end);
+        const pubDate = new Date(doc.publicationDate);
+        return pubDate >= termStart && pubDate < termEnd;
       }).sort((a, b) => new Date(a.publicationDate).getTime() - new Date(b.publicationDate).getTime());
   
       if (documentsInTerm.length > 0) {
         groups.push({
           termLabel: `${term.name} (${term.start} – ${term.end})`,
           president: term.president,
+          presidentName: term.name,
           name: term.name,
           start: term.start,
           end: term.end,
@@ -220,8 +225,24 @@ export class DataListComponent implements OnInit {
       }
     }
 
-    groups.sort((a, b) => new Date(b.start).getTime() - new Date(a.start).getTime());
-  
+     // Second pass to reassign misfiled documents based on president
+  for (let i = 1; i < groups.length; i++) {
+    const currentGroup = groups[i];
+    const previousGroup = groups[i - 1];
+    if(previousGroup.president !== currentGroup.president){
+    const misfiledDocs = currentGroup.documents.filter(doc => doc.president === previousGroup.presidentName);
+    if (misfiledDocs.length > 0) {
+      // Remove misfiled docs from current group
+      currentGroup.documents = currentGroup.documents.filter(doc => doc.president !== previousGroup.presidentName);
+      // Add to previous group
+      previousGroup.documents.push(...misfiledDocs);
+      // Optional: re-sort previous group if order matters
+      previousGroup.documents.sort((a, b) => new Date(a.publicationDate).getTime() - new Date(b.publicationDate).getTime());
+    }
+  }
+  }
+  groups.sort((a, b) => new Date(b.start).getTime() - new Date(a.start).getTime());
     return groups;
   }
+
 } 
