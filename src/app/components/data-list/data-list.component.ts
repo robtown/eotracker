@@ -210,7 +210,7 @@ export class DataListComponent implements OnInit {
       const documentsInTerm = docs.filter(doc => {
         const pubDate = new Date(doc.publicationDate);
         return pubDate >= termStart && pubDate < termEnd;
-      }).sort((a, b) => new Date(a.publicationDate).getTime() - new Date(b.publicationDate).getTime());
+      }).sort((a, b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
   
       if (documentsInTerm.length > 0) {
         groups.push({
@@ -243,6 +243,16 @@ export class DataListComponent implements OnInit {
   }
   groups.sort((a, b) => new Date(b.start).getTime() - new Date(a.start).getTime());
     return groups;
+  }
+
+  getFirstOrderDate(documents: Data[]): Date {
+    if (documents.length === 0) return new Date();
+    return new Date(Math.min(...documents.map(doc => new Date(doc.publicationDate).getTime())));
+  }
+
+  getLastOrderDate(documents: Data[]): Date {
+    if (documents.length === 0) return new Date();
+    return new Date(Math.max(...documents.map(doc => new Date(doc.publicationDate).getTime())));
   }
 
 } 

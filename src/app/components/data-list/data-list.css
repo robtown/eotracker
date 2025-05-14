@@ -117,3 +117,59 @@ p.under-quote{
   justify-self: center;
   justify-content: center;
 }
+.tally-table {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+.tally-table thead th {
+  background-color: #8B0000;
+  color: white;
+  border: none;
+  padding: 8px;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.tally-table tbody td {
+  padding: 6px 8px;
+  vertical-align: middle;
+  font-size: 0.85rem;
+}
+
+.tally-table tbody tr:hover {
+  background-color: #fffdf5;
+  cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+  .tally-table {
+    margin-bottom: 1rem;
+  }
+  
+  .tally-table thead th,
+  .tally-table tbody td {
+    padding: 4px 6px;
+    font-size: 0.8rem;
+  }
+}
+.image-container {
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  background-color: #fffdf5;
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  height: 100%;
+}
+
+.pen-image {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}

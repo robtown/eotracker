@@ -1,13 +1,40 @@
 <header></header>
 <h1>Presidential Executive Order Tracking</h1>
-<div class="quote-container">
-  <div class="quote-icon">✒️</div>
-  <blockquote>
-    <p><span class="bold">The pen is mightier than...</span><br><span class="highlight">the US Congress?</span></p>
-    <footer>— <span class="footer-text">A question best left unanswered</span></footer>
-  </blockquote>
+
+<div class="container mb-4">
+  <div class="row">
+    <!-- First Column - Image -->
+    <div class="col-md-6 mb-4">
+      <div class="image-container">
+        <img [src]="'assets/images/penimage.png'" alt="Presidential Pen" class="pen-image">
+      </div>
+    </div>
+    
+    <!-- Second Column - Tally Table -->
+    <div class="col-md-6 mb-4">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped tally-table">
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>President</th>
+              <th>Total Orders</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let term of groupedByTerm">
+              <td>{{ term.start | date:'yyyy' }} - {{ term.end | date:'yyyy' }}</td>
+              <td>{{ term.presidentName }}</td>
+              <td>{{ term.documents.length }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
-<p class="col-lg-8 col-md-12 text-center under-quote">The following is a real time list of all executive orders issued by the President of the United States in the 21st century.</p>
+
+<p class="col-lg-8 col-md-12 text-center under-quote">The following is a real time list of all published executive orders issued by the President of the United States in the 21st century.</p>
 <div class="p-2 col-12 mt-4">
     
     <!-- <div class="container row col-lg-8 col-md-12 mb-4">
@@ -73,7 +100,7 @@
                         <p class="card-text">{{ item.description }}</p>
                         <p class="card-text"><small class="text-muted">Document Number: {{ item.documentNumber }}</small></p>
                         <p class="card-text"><small class="text-muted">Type: {{ item.documentType }}</small></p>
-                        <p class="card-text"><small class="text-muted">Published: {{ item.publicationDate | date }}</small></p>
+                        <p class="card-text"><small class="text-muted">Published: {{ item.publicationDate | date:'yyyy-MM-dd':'UTC' }}</small></p>
                         <p class="card-text"><small class="text-muted">Agencies: {{ item.agencyNames.join(', ') }}</small></p>
                         <a *ngIf="item.url" [href]="item.url" target="_blank" class="btn btn-link">View Document</a>
                       </div>
