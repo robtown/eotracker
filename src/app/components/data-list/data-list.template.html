@@ -55,8 +55,8 @@
     </div>
 
     <!-- President Filter -->
-    <div class="row container col-lg-10 col-md-12 align-self-center mb-4">
-      <div class="col">
+   
+      <div class="row container col-lg-10 col-md-12 align-self-center mb-4">
         <div class="form-group">
           <label for="presidentFilter" class="form-label">Filter by President:</label>
           <select 
@@ -71,11 +71,10 @@
           </select>
         </div>
       </div>
-    </div>
+
 
     <!-- Terms with Collapsible Orders -->
-    <div class="container row col-lg-10 col-md-12 align-self-center">
-      <div class="col">
+      <div class="col container col-lg-10 col-md-12 align-self-center mb-4">
         <div class="accordion" id="termsAccordion">
           <div class="accordion-item" [ngClass]="{'active': selectedPresident === term.presidentName || selectedPresident === ''}" *ngFor="let term of groupedByTerm; let i = index">
             <h2 class="accordion-header">
@@ -132,7 +131,7 @@
           </div>
         </div>
       </div>
-    </div>
+
 
     <!-- Pagination Controls -->
     <!-- <div class="row container col-lg-8 col-md-12 align-self-center mt-4">
