@@ -1,3 +1,9 @@
+html,body
+{
+    height:100%;
+    background-color:grey;
+}
+
 .card {
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   }
@@ -30,7 +36,7 @@
   }
 
   .container {
-    max-width: 1200px;
+    max-width: calc(100% - 10px);
     margin: 0 auto;
     padding: 1rem;
     background-color: #fffdf5;
@@ -123,6 +129,8 @@ p.under-quote{
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   margin-bottom: 0;
   font-size: 0.9rem;
+  height: 100%;
+  margin: 0 auto;
 }
 
 .tally-table thead th {
@@ -157,11 +165,11 @@ p.under-quote{
   }
 }
 .image-container {
-  max-width: 100%;
+  max-width: 400px;
   margin: 0 auto;
   text-align: center;
   background-color: #fffdf5;
-  padding: 1rem;
+  padding: 0rem;
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
   height: 100%;
@@ -172,4 +180,19 @@ p.under-quote{
   height: auto;
   display: block;
   margin: 0 auto;
+  border-radius: 12px;
+  max-height: 280px;
+  border: 2px solid #ebac42;
+}
+.accordion-item{
+  display:none;
+    &.active {
+      display:flex;
+      flex-direction:column;
+    }
+}
+p{
+  &.small-text{
+    font-size: 0.8rem;
+  }
 }

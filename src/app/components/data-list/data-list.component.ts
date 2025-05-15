@@ -5,6 +5,8 @@ import { DataService } from '../../services/data.service';
 import { Data } from '../../models/data.model';
 import { Term, GroupedByTerm } from '../../interfaces/data.interface';
 
+declare const bootstrap: any;
+
 @Component({
   selector: 'app-data-list',
   standalone: true,
@@ -95,10 +97,19 @@ export class DataListComponent implements OnInit {
   }
 
   // Handle president filter change
-  onPresidentFilterChange(president: string) {
-    this.selectedPresident = president;
-    this.currentPage = 1; // Reset to first page when filter changes
-  }
+onPresidentFilterChange(president: string) {
+  this.selectedPresident = president;
+  this.currentPage = 1; // Reset to first page when filter changes
+  
+  // Close all accordion items
+  const accordionItems = document.querySelectorAll('.accordion-collapse');
+  accordionItems.forEach(item => {
+    const bsCollapse = new bootstrap.Collapse(item, {
+      toggle: false
+    });
+    bsCollapse.hide();
+  });
+}
 
   loadData() {
     this.isLoading = true;
