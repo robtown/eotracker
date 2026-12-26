@@ -43,10 +43,38 @@ export class DataListComponent implements OnInit {
   ];
   groupedByTerm: GroupedByTerm[] = [];
 
+  showTrumpBanner = false;
+  trumpSurpassDays = 0;
+  private trumpBannerShown = false;
+  private trumpBannerTimeout: any = null;
+
+  private readonly TRUMP_IDENTIFIERS = [
+    'donald-trump', 'donald trump', 'Donald Trump', 'donald_trump', 'Donald J. Trump', 'trump'
+  ];
+  private readonly BIDEN_TOTAL = 162;
+  private readonly TRUMP_SECOND_TERM_START = new Date('2025-01-20');
+  bannerHeight = 0;
+
   constructor(private dataService: DataService) {}
 
   ngOnInit() {
     this.loadData();
+    // Calculate banner height after view init
+    setTimeout(() => this.calculateBannerHeight(), 0);
+  }
+
+  private calculateBannerHeight() {
+    if (!this.isBrowser()) return;
+    
+    const banner = document.querySelector('.trump-banner-slide');
+    if (banner) {
+      this.bannerHeight = banner.getBoundingClientRect().height;
+      // Update the page-slide-down transform
+      const pageContent = document.querySelector('.page-slide-down');
+      if (pageContent) {
+        (pageContent as HTMLElement).style.transform = `translateY(${this.bannerHeight}px)`;
+      }
+    }
   }
 
   // Get documents for a specific term with pagination
@@ -111,6 +139,143 @@ onPresidentFilterChange(president: string) {
   });
 }
 
+  private getTrumpTotal(): number {
+    let total = 0;
+    for (const key of Object.keys(this.presidentCounts)) {
+      if (this.TRUMP_IDENTIFIERS.some(id => key.toLowerCase().replace(/[^a-z]/g, '') === id.toLowerCase().replace(/[^a-z]/g, ''))) {
+        total += this.presidentCounts[key];
+      }
+    }
+    return total;
+  }
+
+  // Returns the latest Trump term object
+  private getLatestTrumpTerm(): GroupedByTerm | undefined {
+    // Find all terms for Trump
+    const trumpTerms = this.groupedByTerm.filter(term =>
+      this.TRUMP_IDENTIFIERS.some(id => term.president.toLowerCase().replace(/[^a-z]/g, '') === id.toLowerCase().replace(/[^a-z]/g, ''))
+    );
+    // Return the one with the latest start date
+    return trumpTerms.sort((a, b) => new Date(b.start).getTime() - new Date(a.start).getTime())[0];
+  }
+
+  // Returns the count of Trump's orders in his latest term
+  private getTrumpLatestTermTotal(): number {
+    const latestTrumpTerm = this.getLatestTrumpTerm();
+    if (!latestTrumpTerm) return 0;
+    return latestTrumpTerm.documents.length;
+  }
+
+  private checkTrumpSurpass() {
+    const trumpTotal = this.getTrumpLatestTermTotal();
+    if (trumpTotal >= this.BIDEN_TOTAL) {
+      if (this.trumpBannerTimeout) clearTimeout(this.trumpBannerTimeout);
+      this.trumpBannerTimeout = setTimeout(() => {
+        this.showTrumpBanner = true;
+        // Find the 162nd order's publication date
+        const latestTrumpTerm = this.getLatestTrumpTerm();
+        if (latestTrumpTerm && latestTrumpTerm.documents.length >= this.BIDEN_TOTAL) {
+          // Sort documents by publication date to ensure correct order
+          const sortedDocs = [...latestTrumpTerm.documents].sort((a, b) => 
+            new Date(a.publicationDate).getTime() - new Date(b.publicationDate).getTime()
+          );
+          const order162 = sortedDocs[this.BIDEN_TOTAL - 1];
+          const order162Date = new Date(order162.publicationDate);
+          const termStartDate = new Date('2025-01-20');
+          const diffTime = order162Date.getTime() - termStartDate.getTime();
+          this.trumpSurpassDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+          
+          // Debug logging
+          console.log('Term start date:', termStartDate);
+          console.log('Order 162 date:', order162Date);
+          console.log('Days difference:', this.trumpSurpassDays);
+          console.log('Order 162 details:', order162);
+        }
+        if (!this.trumpBannerShown) {
+          this.trumpBannerShown = true;
+          setTimeout(() => this.launchFireworks(), 600); // Wait for slide-in
+        }
+        // Recalculate banner height after banner is shown
+        if (this.isBrowser()) {
+          setTimeout(() => this.calculateBannerHeight(), 100);
+        }
+      }, 1000);
+    } else {
+      if (this.trumpBannerTimeout) clearTimeout(this.trumpBannerTimeout);
+      this.showTrumpBanner = false;
+      this.trumpBannerShown = false;
+      // Reset transform when banner is hidden
+      if (this.isBrowser()) {
+        const pageContent = document.querySelector('.page-slide-down');
+        if (pageContent) {
+          (pageContent as HTMLElement).style.transform = 'translateY(0)';
+        }
+      }
+    }
+  }
+
+  isBrowser(): boolean {
+    return typeof window !== 'undefined' && typeof document !== 'undefined';
+  }
+
+  async launchFireworks() {
+    if (!this.isBrowser()) return;
+    const confetti = (await import('canvas-confetti')).default;
+    const duration = 2 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+    function randomInRange(min: number, max: number) {
+      return Math.random() * (max - min) + min;
+    }
+    const interval = setInterval(async () => {
+      const timeLeft = animationEnd - Date.now();
+      if (timeLeft <= 0) {
+        clearInterval(interval);
+        setTimeout(() => this.launchLogoConfetti(), 400);
+        return;
+      }
+      confetti({
+        ...defaults,
+        particleCount: 50,
+        origin: {
+          x: randomInRange(0.1, 0.9),
+          y: Math.random() * 0.4
+        }
+      });
+    }, 250);
+  }
+
+  async launchLogoConfetti() {
+    if (!this.isBrowser()) return;
+    const confetti = (await import('canvas-confetti')).default;
+    const logo = document.getElementById('main-logo');
+    if (!logo) return;
+    const rect = logo.getBoundingClientRect();
+    const x = (rect.left + rect.right) / 2 / window.innerWidth;
+    const y = (rect.top + rect.bottom) / 2 / window.innerHeight;
+    confetti({
+      particleCount: 120,
+      angle: 90,
+      spread: 70,
+      startVelocity: 45,
+      origin: { x, y },
+      zIndex: 9999,
+      scalar: 1.2
+    });
+  }
+
+  async triggerConfetti() {
+    if (!this.isBrowser()) return;
+    const confetti = (await import('canvas-confetti')).default;
+    confetti({
+      particleCount: 150,
+      spread: 70,
+      origin: { y: 0.6 },
+      startVelocity: 45,
+      scalar: 1.1
+    });
+  }
+
   loadData() {
     this.isLoading = true;
     this.error = null;
@@ -124,6 +289,7 @@ onPresidentFilterChange(president: string) {
         this.groupedByTerm = this.groupDocsByPublicationDateTerm(data);
         this.currentPage = 1;
         this.isLoading = false;
+        this.checkTrumpSurpass();
       },
       error: (error) => {
         console.error('Error loading data:', error);
@@ -146,6 +312,7 @@ onPresidentFilterChange(president: string) {
         this.groupedByTerm = this.groupDocsByPublicationDateTerm(data);
         this.currentPage = 1;
         this.isLoading = false;
+        this.checkTrumpSurpass();
       },
       error: (error) => {
         console.error('Error fetching data:', error);

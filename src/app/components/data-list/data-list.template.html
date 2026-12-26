@@ -1,44 +1,52 @@
-<header></header>
-<h1>Presidential Executive Order Tracking</h1>
-<div class="p-2 col-12 mt-4">
-<div class="row container col-lg-10 col-md-12 align-self-center justify-content-center mb-1">
-  <div class="row">
-    <!-- First Column - Image -->
-    <div class="col-md-4 align-content-center mt-3">
-      
-        <img [src]="'assets/images/penimage.png'" alt="Presidential Pen" class="pen-image">
-
-    </div>
-    
-    <!-- Second Column - Tally Table -->
-    <div class="col-md-8 align-content-center">
-      <h4 class="text-center mt-3">Executive Orders by Term</h4>
-      <div class="table-responsive">
-        <table class="table table-hover table-striped tally-table">
-          <thead>
-            <tr>
-              <th>Term</th>
-              <th>President</th>
-              <th>Total Orders</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let term of groupedByTerm">
-              <td>{{ term.start | date:'yyyy' }} - {{ term.end | date:'yyyy' }}</td>
-              <td>{{ term.presidentName }}</td>
-              <td>{{ term.documents.length }}</td>
-            </tr>
-          </tbody>
-        </table>
+<div *ngIf="showTrumpBanner" class="trump-banner-slide alert alert-warning text-center fw-bold" style="font-size:1.5rem; margin-bottom: 1rem; position:fixed; top:0; left:0; right:0; z-index:2000; border-radius:0;">
+  <div class="banner-text">
+    <div class="banner-image"></div>
+      <div>
+        <p>He did it!!! He matched or surpassed all previous 21st century Presidents 4 year totals (except his own) in {{ trumpSurpassDays }} days!!!</p>
+        <p>Get in the fight!!! <a href="https://www.nokings.org/next" target="_blank">Check out what you can do, a little bit goes a long way towards defeating Authoritarianism.</a></p>  
       </div>
     </div>
+</div>
+<div [class.page-slide-down]="showTrumpBanner">
+  <header></header>
+  <h1>Presidential Executive Order Tracking</h1>
+
+  <div class="p-2 col-12 mt-4">
+    <div class="row container col-lg-10 col-md-12 align-self-center justify-content-center mb-1">
+      <div class="row">
+        <!-- First Column - Image -->
+        <div class="col-md-4 align-content-center mt-3">
+          <img id="main-logo" [src]="'assets/images/penimage.png'" alt="Presidential Pen" class="pen-image">
+        </div>
+        
+        <!-- Second Column - Tally Table -->
+        <div class="col-md-8 align-content-center">
+          <h4 class="text-center mt-3">Executive Orders by Term</h4>
+          <div class="table-responsive">
+            <table class="table table-hover table-striped tally-table">
+              <thead>
+                <tr>
+                  <th>Term</th>
+                  <th>President</th>
+                  <th>Total Orders</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let term of groupedByTerm">
+                  <td>{{ term.start | date:'yyyy' }} - {{ term.end | date:'yyyy' }}</td>
+                  <td>{{ term.presidentName }}</td>
+                  <td>{{ term.documents.length }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="text-center small-text mt-3 mb-1">Scroll Down for a full list of EO's by President and term. (including links to the documents)</p>
+    </div>
   </div>
-</div>
-<p class="text-center small-text">Scroll Down for a full list of EO's by President and term. (including links to the documents)</p>
-</div>
-<p class="col-lg-10 col-md-12 text-center under-quote">The following is a real time list of all published executive orders issued by the President of the United States in the 21st century.</p>
-<div class="p-2 col-12 mt-4">
-    
+  <p class="col-lg-10 col-md-12 text-center under-quote mt-2">The following is a real time list of all published executive orders issued by the President of the United States in the 21st century.</p>
+  <div class="p-2 col-12 mt-4">
     <!-- <div class="container row col-lg-8 col-md-12 mb-4">
       <div class="col">
         <button class="btn btn-primary" (click)="fetchData()" [disabled]="isLoading">
@@ -109,8 +117,8 @@
                   </div>
                 </div>
                  <!-- Pagination Controls -->
-                <div class="row container col-lg-8 col-md-12 align-self-center mt-4">
-                  <div class="col">
+                <!-- <div class="row container col-lg-8 col-md-12 align-self-center mt-4"> -->
+                  <div class="col col-lg-8 col-md-12 align-self-center mt-2 mb-3 justify-self-center">
                     <nav aria-label="Page navigation">
                       <ul class="pagination justify-content-center">
                         <li class="page-item" [class.disabled]="currentPage === 1">
@@ -125,7 +133,7 @@
                       </ul>
                     </nav>
                   </div>
-                </div>
+                <!-- </div> -->
               </div>
             </div>
           </div>
@@ -151,4 +159,5 @@
         </nav>
       </div>
     </div> -->
+  </div>
 </div>
