@@ -1,0 +1,72 @@
+name: Deploy to SiteGround
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: siteground-production
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production app
+        run: npx ng build --configuration production
+
+      - name: Confirm browser build output
+        run: |
+          test -f dist/eotracker/browser/index.html
+          test -f dist/eotracker/browser/.htaccess
+
+      - name: Deploy browser build to SiteGround
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SITEGROUND_SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ vars.SITEGROUND_SSH_HOST || secrets.SITEGROUND_SSH_HOST }}
+          SSH_USER: ${{ vars.SITEGROUND_SSH_USER || secrets.SITEGROUND_SSH_USER }}
+          SSH_PORT: ${{ vars.SITEGROUND_SSH_PORT || secrets.SITEGROUND_SSH_PORT }}
+          REMOTE_PATH: ${{ vars.SITEGROUND_REMOTE_PATH || secrets.SITEGROUND_REMOTE_PATH }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SSH_PRIVATE_KEY}" ] || [ -z "${SSH_HOST}" ] || [ -z "${SSH_USER}" ] || [ -z "${REMOTE_PATH}" ]; then
+            echo "Missing the SiteGround private-key secret or one or more SiteGround repository variables."
+            exit 1
+          fi
+
+          PORT="${SSH_PORT:-18765}"
+
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/siteground_deploy
+          chmod 600 ~/.ssh/siteground_deploy
+          ssh-keyscan -p "$PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+
+          rsync -avz --delete \
+            --exclude='.well-known/' \
+            --exclude='cgi-bin/' \
+            --exclude='.user.ini' \
+            --exclude='php.ini' \
+            --exclude='Default.html' \
+            --exclude='apple-touch-icon.png' \
+            --exclude='favicon-96x96.png' \
+            --exclude='favicon.svg' \
+            --exclude='site.webmanifest' \
+            --exclude='web-app-manifest-192x192.png' \
+            --exclude='web-app-manifest-512x512.png' \
+            -e "ssh -p ${PORT} -i ~/.ssh/siteground_deploy -o IdentitiesOnly=yes" \
+            dist/eotracker/browser/ \
+            "${SSH_USER}@${SSH_HOST}:${REMOTE_PATH}/"
